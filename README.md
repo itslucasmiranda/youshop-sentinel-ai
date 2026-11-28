@@ -109,6 +109,12 @@ $resposta | Select-Object model, generation_status, citation_ids
 
 **Investigar vendas relacionadas.** Abra **sim-00176** pelo extrato do **Criador 177**. Em **Pedidos relacionados**, escolha **Mesmo criador** para encontrar as outras 19 vendas vinculadas a `creator-177`. Troque para **Mesma oferta** para comparar vendas de outros criadores que divulgaram aquela oferta. Em **Mesmo link**, este exemplo fica vazio porque nenhuma outra venda usou aquele link. Clique em um pedido da lista para investigar seus próprios registros e use **Voltar** para retornar ao pedido inicial. Cada comparação usa o identificador exato dentro da carteira simulada ou do conjunto de casos de referência. O vínculo, por si só, não gera alerta.
 
+## Publicar a demonstração pelo GitHub na Cloudflare
+
+Conecte este repositório ao Worker `youshop-sentinel`. Em **Settings → Build**, use a branch `main`, a pasta raiz `cloudflare`, o comando de build `python3 prepare.py` e o comando de deploy `npx wrangler deploy`. A pasta dedicada permite construir a demonstração sem instalar o aplicativo Python local. O build baixa o runtime e empacota a interface e as regras da versão selecionada.
+
+O navegador de cada visitante executa a simulação com dados fictícios. As perguntas consultam registros do pedido e os pareceres duram até a página ser recarregada. Para demonstrar a seleção por Ollama, use a instalação local descrita acima.
+
 ## Resolver problemas
 
 <details>
