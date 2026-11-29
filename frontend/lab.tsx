@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
 import {api, money} from "./client";
+import {Icon, type IconName} from "./identity";
 import type {Case} from "./src";
 
 type Counts = {tp:number; tn:number; fp:number; fn:number};
@@ -58,13 +59,22 @@ function RelationResults({id,field,open}:{id:string; field:RelationField; open:(
   </>;
 }
 
-export function Overview({evaluate}:{evaluate:()=>void}){
+export function Overview({evaluate,creator}:{evaluate:()=>void; creator:()=>void}){
   const {result,error}=useRead<Summary>("/api/twin");
-  return <section><h2>Carteira simulada</h2>
+  const flagged = result ? result.counts.tp + result.counts.fp : 0;
+  const metrics: [IconName,string,number][] = result ? [
+    ["bag","Pedidos",result.orders],["people","Criadores",result.creators],
+    ["cube","Produtos",result.products],["flag","Pedidos sinalizados",flagged],
+  ] : [];
+  return <section><div className="sectionbar"><h2>Carteira simulada</h2>{result && <small><Icon name="calendar"/>{result.days} dias simulados</small>}</div>
     {error && <p role="alert">{error}</p>}
     {!result && !error && <p role="status">Carregando o resumo…</p>}
-    {result && <><div className="totals">{Object.entries({Pedidos:result.orders,Criadores:result.creators,Produtos:result.products,"Sinalizados pela regra":result.counts.tp+result.counts.fp}).map(([key,n])=><div key={key}>{key}<strong>{n.toLocaleString("pt-BR")}</strong></div>)}</div>
-    <details><summary>Ver resultados da regra em {result.days} dias simulados</summary><CountsView counts={result.counts}/><button onClick={evaluate}>Avaliar regras →</button></details></>}</section>
+    {result && <><div className="totals portfolio">{metrics.map(([icon,label,n])=><div key={icon}><span><Icon name={icon}/>{label}</span><strong>{n.toLocaleString("pt-BR")}</strong></div>)}</div>
+    <div className="casegrid shortcuts"><article className="panel"><h3>Resultados da regra</h3>
+      <div className="summary-bar" aria-hidden="true"><i style={{width:(result.orders?100*flagged/result.orders:0)+"%"}}/></div>
+      <p>{flagged.toLocaleString("pt-BR")} sinalizados · {(result.orders-flagged).toLocaleString("pt-BR")} sem sinalização</p>
+      <details><summary>Ver resultados do período</summary><CountsView counts={result.counts}/><button onClick={evaluate}>Avaliar regras →</button></details></article>
+    <article className="panel"><h3>Comissões por criador</h3><p>Escolha um criador para conferir os lançamentos e seguir cada comissão até o pedido.</p><button onClick={creator}>Consultar extrato →</button></article></div></>}</section>
 }
 const outcomes = [
   ["tp","Problemas detectados","A regra pediu revisão corretamente."],

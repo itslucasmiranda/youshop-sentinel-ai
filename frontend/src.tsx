@@ -1,4 +1,5 @@
 import {Dashboard} from "./dashboard";
+import {Brand, Icon, type IconName} from "./identity";
 import {areas, Guide, Example} from "./guide";
 import {api, money} from "./client";
 import {Overview, Simulation, Defense, Creator, Graph, Related} from "./lab";
@@ -379,6 +380,12 @@ function Validation({open}:{open:(id:string)=>void}) {
 
 type Location = {screen:keyof typeof areas; order:string; depth:number};
 const initialLocation: Location = {screen:"Visão geral", order:"", depth:0};
+const navigation: {label?:string; pages:[keyof typeof areas, IconName][]}[] = [
+  {label:"Operação", pages:[["Visão geral","grid"],["TrustGraph","search"],["Creator","people"]]},
+  {label:"Laboratório", pages:[["Simulação","lab"],["Defesa","rules"]]},
+  {pages:[["Ajuda","guide"]]},
+];
+const browserDemo = document.documentElement.dataset.runtime === "browser";
 
 function App() {
   const [location, setLocation] = useState<Location>(() => history.state?.sentinel ?? initialLocation);
@@ -424,11 +431,15 @@ function App() {
   }, []);
   return (
     <>
-      <aside className="rail"><div className="brand"><span aria-hidden="true">S</span> Sentinel</div><p>Central de comissões</p>
-        <nav aria-label="Navegação principal">{(Object.keys(areas) as (keyof typeof areas)[]).map(name=><button key={name} aria-current={screen===name?"page":undefined} onClick={()=>show(name)}>{areas[name]}</button>)}</nav>
-      </aside><main ref={main} tabIndex={-1} aria-label={areas[screen]}><header className="topline"><span>YouShop / Operações</span><span>● Dados de demonstração</span></header>
+      <aside className="rail"><Brand/>
+        <nav aria-label="Navegação principal">{navigation.map(group=><div className="nav-group" key={group.pages[0][0]}>
+          {group.label && <div className="nav-label">{group.label}</div>}
+          {group.pages.map(([name,icon])=><button key={name} aria-current={screen===name?"page":undefined} onClick={()=>show(name)}><Icon name={icon}/>{areas[name]}</button>)}
+        </div>)}</nav>
+        {browserDemo && <div className="demo-note"><strong>Sobre esta demo</strong><p>Consultas usam os registros do pedido. Ollama na versão local. Os pareceres desta sessão são apagados ao atualizar.</p></div>}
+      </aside><main ref={main} tabIndex={-1} aria-label={areas[screen]}><header className="topline"><span>YouShop &nbsp;/&nbsp; Operações</span><span className="demo-badge">Dados de demonstração</span></header>
         {depth>0 && <button className="back-link" type="button" onClick={()=>history.back()}>← Voltar</button>}
-        {screen==="Visão geral" && <><h1>Resumo da operação</h1><Example open={()=>explore(demoOrder)}/><Overview evaluate={()=>show("Defesa")}/><Dashboard open={explore}/></>}
+        {screen==="Visão geral" && <><h1>Resumo da operação</h1><Example open={()=>explore(demoOrder)}/><Overview evaluate={()=>show("Defesa")} creator={()=>show("Creator")}/><Dashboard open={explore}/></>}
         {screen==="Ajuda" && <Guide/>}{screen==="Simulação" && <Simulation open={explore} evaluate={()=>show("Defesa")}/>}
         {screen==="Defesa" && <><Defense/><Validation open={explore}/><RuleExperiment/></>}{screen==="Creator" && <Creator open={explore}/>}
         {screen==="TrustGraph" && <><h1>Conferir pedido</h1><p>Veja o que foi pago, quanto voltou ao comprador e qual comissão ficou registrada.</p>
@@ -446,7 +457,7 @@ function App() {
         )}
         {id && <Order key={id} id={id} open={explore}/>}</>}
         <footer>
-          <a href="/docs">Referência técnica para desenvolvedores</a>
+          <a href={browserDemo?"https://github.com/itslucasmiranda/youshop-sentinel-ai/blob/main/docs/trustgraph.md":"/docs"}>Referência técnica para desenvolvedores</a>
         </footer>
       </main>
     </>
