@@ -62,6 +62,7 @@ with ZipFile(dist / "sentinel.zip", "w", ZIP_DEFLATED) as bundle:
 shutil.copytree(repo / "src/sentinel/static", dist / "static", dirs_exist_ok=True)
 shutil.copytree(root / "public", dist, dirs_exist_ok=True)
 html = (dist / "static/index.html").read_text(encoding="utf8")
+html = html.replace('<html lang="pt-BR">', '<html lang="pt-BR" data-runtime="browser">')
 html = html.replace('<div id="app"></div>', '<div id="app"><main><h1>Sentinel</h1><p role="status" id="boot">Carregando a demonstração…</p></main></div>')
-html = html.replace('<script defer src="/static/console.js?v=evidence-flow"></script>', '<script defer src="/demo.js"></script>')
+html = html.replace('<script defer src="/static/console.js?v=sentinel-brand"></script>', '<script defer src="/demo.js"></script>')
 (dist / "index.html").write_text(html, encoding="utf8")

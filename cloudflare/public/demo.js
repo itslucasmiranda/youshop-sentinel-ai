@@ -11,7 +11,7 @@ engine.onmessage = ({data}) => {
   if (data.failed) return failed();
   if (data.ready) {
     const script = document.createElement('script');
-    script.src = '/static/console.js';
+    script.src = '/static/console.js?v=sentinel-brand';
     document.body.append(script);
     return;
   }
@@ -28,12 +28,3 @@ window.fetch = (input,init={}) => {
     engine.postMessage({id,method:init.method || 'GET',path:url.pathname+url.search,body:init.body || ''});
   });
 };
-const note = document.createElement('p');
-note.textContent = 'Demonstração no navegador · Respostas pelos registros do pedido. O Ollama funciona na versão local. Os pareceres desta sessão são apagados ao atualizar a página.';
-const observer = new MutationObserver(() => {
-  const header = document.querySelector('.topline');
-  if (header && !note.isConnected) header.after(note);
-  const docs = document.querySelector('footer a[href="/docs"]');
-  if (docs) docs.href = 'https://github.com/itslucasmiranda/youshop-sentinel-ai/blob/main/docs/trustgraph.md';
-});
-observer.observe(document.getElementById('app'),{subtree:true,childList:true});

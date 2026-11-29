@@ -3,7 +3,7 @@ import {api, money} from "./client";
 
 type Order = {order:string; date:string; expected:number; posted:number; status:string};
 const fmtDate = (date:string) => date.slice(8)+"/"+date.slice(5,7);
-const tones = ["#5be2cb","#a198ff","#f4bd79","#88bcff"];
+const tones = ["#25765a","#6253ae","#ac701e","#427595"];
 const add = (rows:Order[], key:"expected"|"posted") => rows.reduce((sum,row)=>sum+row[key],0);
 
 function Trend({rows, start, days}:{rows:Order[];start:number;days:number}){
@@ -23,8 +23,8 @@ function Trend({rows, start, days}:{rows:Order[];start:number;days:number}){
   return <section className="panel trend"><div className="panelhead"><h2>Evolução das comissões</h2><small>Acumulado no período</small></div>
     <div className="serieskey"><span>● Registrada</span><span>● Prevista</span></div>
     <svg viewBox="0 0 600 156" preserveAspectRatio="none" role="img" aria-label="Comissões registradas e previstas acumuladas" onPointerMove={e=>{const box=e.currentTarget.getBoundingClientRect();setHover(Math.max(0,Math.min(days-1,Math.round((e.clientX-box.left)/box.width*(days-1)))))}} onPointerLeave={()=>setHover(null)}>
-      <defs><linearGradient id="fill" x2="0" y2="1"><stop stopColor="#58dcc5" stopOpacity=".32"/><stop offset="1" stopColor="#58dcc5" stopOpacity="0"/></linearGradient></defs>
-      {[25,65,105,145].map(h=><line key={h} x1="0" x2="600" y1={h} y2={h} stroke="#293848" strokeDasharray="3 5"/>)}
+      <defs><linearGradient id="fill" x2="0" y2="1"><stop stopColor="#44987a" stopOpacity=".32"/><stop offset="1" stopColor="#44987a" stopOpacity="0"/></linearGradient></defs>
+      {[25,65,105,145].map(h=><line key={h} x1="0" x2="600" y1={h} y2={h} stroke="#d6d8db" strokeDasharray="3 5"/>)}
       <path d={line("posted")+" L592,145 L8,145 Z"} fill="url(#fill)"/>
       <path d={line("posted")} fill="none" stroke={tones[0]} strokeWidth="3"/><path d={line("expected")} fill="none" stroke={tones[1]} strokeWidth="2" strokeDasharray="5 4"/>
       <line x1={x(i)} x2={x(i)} y1="12" y2="146" stroke="#8597b0" strokeDasharray="2 4"/>
@@ -46,7 +46,7 @@ export function Dashboard({open}:{open:(id:string)=>void}){
     <div className="period"><small>{fmtDate(new Date(start).toISOString())} — 31/03/2026</small><div>{[7,30,90].map(n=><button key={n} aria-pressed={days===n} onClick={()=>period(n)}>{n} dias</button>)}</div></div>
     {error?<p role="alert">{error}</p>:!data?<p role="status">Consultando pedidos…</p>:<>
     <div className="kpis">{stats.map(([label,value,hint],i)=><article key={label} style={{borderTopColor:tones[i]}}><small>{label}</small><strong>{value}</strong><span>{hint}</span></article>)}</div>
-    <div className="chartgrid"><Trend key={days+"-"+creator} rows={rows} start={start} days={days}/><section className="panel"><h2>Situação dos pedidos</h2><div className="ring" style={{background:rows.length?"conic-gradient(#f4bd79 0 "+reviewed/rows.length*100+"%, #5be2cb 0)":"#30404e"}}><div><strong>{rows.length}</strong><small>pedidos</small></div></div>
+    <div className="chartgrid"><Trend key={days+"-"+creator} rows={rows} start={start} days={days}/><section className="panel"><h2>Situação dos pedidos</h2><div className="ring" style={{background:rows.length?"conic-gradient(#ac701e 0 "+reviewed/rows.length*100+"%, #25765a 0)":"#30404e"}}><div><strong>{rows.length}</strong><small>pedidos</small></div></div>
     <div className="ringlabel"><span>● Conciliados</span><b>{rows.length-reviewed}</b></div><div className="ringlabel amber"><span>● Em revisão</span><b>{reviewed}</b></div></section></div>
     <section className="panel"><div className="panelhead"><h2>Pedidos do período</h2><select aria-label="Filtrar por situação" value={filter} onChange={e=>select(e.target.value)}><option value="todos">Todas as situações</option><option value="revisar">Em revisão</option><option value="conciliado">Conciliados</option></select></div>
     <div className="scroll-table"><table><thead><tr>{["Pedido","Venda","Prevista","Registrada","Situação"].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{filtered.map(r=><tr key={r.order}><td><button onClick={()=>open(r.order)}>{r.order} ↗</button></td><td>{fmtDate(r.date)}</td><td>{money(r.expected)}</td><td>{money(r.posted)}</td><td><span className={r.status==="revisar"?"pill amber":"pill"}>{r.status==="revisar"?"Em revisão":"Conciliado"}</span></td></tr>)}</tbody></table></div>{!filtered.length&&<p>Nenhum pedido nesta seleção.</p>}</section></>}</>
